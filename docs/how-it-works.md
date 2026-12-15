@@ -204,7 +204,7 @@ When the two halves cannot live on one page — the service gives music and vide
 1. **The author packs the plugin.** The folder (manifest and files) becomes one file, `name.mpspkg`, signed with the author's key and encrypted for Specto Play's server: only the server can open it, and nobody can change it without breaking the signature. The author keeps the key; every new version must be signed with the same key. **A lost key means a new plugin:** there is no way to move a plugin to another key.
 2. **The author shares the package** wherever they like: a website, a channel, by hand. Specto Play has no store.
 3. **The listener copies their phone's key** in the app: Settings › Services › Install a New Service › Get the Key.
-4. **The listener sends the key and the package to [@plugin_sign_bot](https://t.me/plugin_sign_bot)** and pays 75 Telegram Stars. The server checks the package (the author's signature, the manifest, the phone's key) before asking for payment, then prepares an installation file, `name.mpsi`, for that one phone. Nothing is stored: the package and the file are deleted once sent.
+4. **The listener sends the key and the package to [@spectoplay_bot](https://t.me/spectoplay_bot)** and pays 75 Telegram Stars. The server checks the package (the author's signature, the manifest, the phone's key) before asking for payment, then prepares an installation file, `name.mpsi`, for that one phone. Nothing is stored: the package and the file are deleted once sent.
 5. **The listener opens the `.mpsi`** in the app: Settings › Services › Install from a File.
 
 The installation file works only on the phone it was made for, only with that author's key, and only with the exact code that was packed. On the phone the code stays encrypted on disk.
