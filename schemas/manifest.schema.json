@@ -1,0 +1,463 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Service manifest",
+  "description": "A plugin's manifest.json — docs/manifest.md. Link it with a \"$schema\" line at the top of the manifest, and the editor suggests the fields and underlines mistakes.",
+  "type": "object",
+  "required": [
+    "id",
+    "handle",
+    "name",
+    "version",
+    "protocol",
+    "runtime"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "description": "The plugin's permanent id, a UUID you generate once (uuidgen). Tracks and videos remember by it which plugin brought them. Never change it.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "handle": {
+      "description": "A readable name, like @username: seen in the logs. The same as the folder's name.",
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "name": {
+      "description": "What the service is called for the listener.",
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "description": "A couple of sentences about the service — on its page in the app.",
+      "type": "string"
+    },
+    "author": {
+      "description": "Who wrote it.",
+      "type": "string"
+    },
+    "color": {
+      "description": "The service's colour: #RRGGBB.",
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "catalog": {
+      "description": "Where the tracks really come from: youtube, jamendo… Two plugins with one catalog understand each other's track ids.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The service's version: 1.0.0.",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "protocol": {
+      "description": "The contract's version. 1 for now.",
+      "const": 1
+    },
+    "kind": {
+      "description": "The app's half. A plugin for both writes sections instead.",
+      "enum": [
+        "music",
+        "video"
+      ]
+    },
+    "downloads": {
+      "description": "Where to download the service's packages: https links, up to five.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^https://"
+      },
+      "maxItems": 5
+    },
+    "runtime": {
+      "$ref": "#/definitions/runtime"
+    },
+    "capabilities": {
+      "$ref": "#/definitions/capabilities"
+    },
+    "extensions": {
+      "description": "Calls beyond the contract.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "metadata": {
+      "description": "clean — the title, artist and cover are right already; raw — upload titles, the app tidies them.",
+      "enum": [
+        "clean",
+        "raw"
+      ]
+    },
+    "playback": {
+      "$ref": "#/definitions/playback"
+    },
+    "auth": {
+      "$ref": "#/definitions/auth"
+    },
+    "permissions": {
+      "description": "What the service's page may do. On the phone this is a CSP rule: whatever is not here is blocked.",
+      "type": "object",
+      "properties": {
+        "domains": {
+          "description": "Where the page goes besides its own runtime.origin: \"api.example.com\", \"*.example.com\". Pictures and sound only from here too.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "eval": {
+          "description": "Code from a string (eval, new Function). The value is the reason why.",
+          "type": "string",
+          "minLength": 1
+        },
+        "wasm": {
+          "description": "WebAssembly only. The value is the reason.",
+          "type": "string",
+          "minLength": 1
+        },
+        "browser": {
+          "description": "Leave the page's browser untouched (WebRTC, frames). The value is the reason.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "settings": {
+      "description": "What the service asks the listener; the values come in open({ settings }).",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/setting"
+      }
+    },
+    "sections": {
+      "description": "A plugin for both halves, music and video: each with its own name, capabilities, playback.",
+      "type": "object",
+      "properties": {
+        "music": {
+          "$ref": "#/definitions/section"
+        },
+        "video": {
+          "$ref": "#/definitions/section"
+        }
+      },
+      "additionalProperties": false
+    },
+    "service": {
+      "description": "The name of the card the halves of one service share: its music and its video, each a manifest of its own.",
+      "type": "string"
+    },
+    "partOf": {
+      "description": "The id of the service's first half — whose card this one belongs to.",
+      "type": "string"
+    }
+  },
+  "definitions": {
+    "runtime": {
+      "description": "How to run the plugin.",
+      "type": "object",
+      "required": [
+        "type",
+        "files",
+        "origin"
+      ],
+      "properties": {
+        "type": {
+          "description": "A page in a WebView — the only kind the app runs.",
+          "const": "webview"
+        },
+        "files": {
+          "description": "The service's files in the order they load.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "origin": {
+          "description": "The address the service's page lives at: requests there are its own, with the site's cookies.",
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "agent": {
+          "description": "desktop — the page passes for Safari on a computer; browser — for the phone's own browser (Safari, Chrome), as its sign-in with auth.browser does, rather than an app's page.",
+          "enum": [
+            "desktop",
+            "browser"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "description": "What the plugin can do beyond the required calls. What is not here the app neither calls nor shows.",
+      "type": "object",
+      "properties": {
+        "search": {
+          "description": "What search can do beyond words.",
+          "type": "object",
+          "properties": {
+            "sort": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "since": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "live": {
+              "description": "The «Live» tab.",
+              "type": "boolean"
+            },
+            "duration": {
+              "description": "The length tabs.",
+              "type": "boolean"
+            },
+            "playlists": {
+              "description": "The «Playlists» tab.",
+              "type": "boolean"
+            },
+            "queue": {
+              "description": "list — a song found plays with what was found as its queue, from that song on, going on with the next handful; without it, alone, with the app's own mix grown around it.",
+              "enum": [
+                "list"
+              ]
+            }
+          }
+        },
+        "suggest": {
+          "description": "source.suggest — suggestions while typing.",
+          "type": "boolean"
+        },
+        "home": {
+          "description": "source.home — the service's home screen.",
+          "type": "boolean"
+        },
+        "tabs": {
+          "description": "source.tab — home comes in tabs, the rest of which are asked one by one.",
+          "type": "boolean"
+        },
+        "played": {
+          "description": "source.played — told when a track of the service starts and ends, for its own history.",
+          "type": "boolean"
+        },
+        "playlist": {
+          "description": "source.playlist — playlists by id.",
+          "type": "boolean"
+        },
+        "artist": {
+          "description": "source.artist — a musician's page: a card of an artists row opens it rather than their tracks.",
+          "type": "boolean"
+        },
+        "radio": {
+          "description": "source.radio — an endless selection.",
+          "type": "boolean"
+        },
+        "match": {
+          "description": "source.match — find one particular record.",
+          "type": "boolean"
+        },
+        "onAir": {
+          "description": "source.onAir — what is on the air now.",
+          "type": "boolean"
+        },
+        "details": {
+          "description": "Video: video.details — a video's page: description and what to watch next.",
+          "type": "boolean"
+        },
+        "channel": {
+          "description": "Video: channel — a channel as a page.",
+          "type": "boolean"
+        },
+        "mine": {
+          "description": "Video: mine — the account's own page («Mine»): history, liked, playlists.",
+          "type": "boolean"
+        },
+        "searchFilters": {
+          "description": "Video: searchFilters — filters that narrow a search.",
+          "type": "boolean"
+        },
+        "like": {
+          "description": "Video: liked / like — the account's like on a video.",
+          "type": "boolean"
+        },
+        "save": {
+          "description": "Video: lists / keep — save a video to the account's playlists.",
+          "type": "boolean"
+        },
+        "subscribe": {
+          "description": "Video: subscribed / subscribe — subscribe to a channel.",
+          "type": "boolean"
+        },
+        "about": {
+          "description": "Video: about — a channel's full description and facts.",
+          "type": "boolean"
+        }
+      }
+    },
+    "playback": {
+      "type": "object",
+      "properties": {
+        "proxy": {
+          "description": "Music: chunked — through the app's proxy in ranged pieces; whole — through the proxy as one file; hls — an HLS playlist through the proxy; none — the link goes to the player as it is. Video: segments — the app builds its own HLS from separate video and audio formats; none — the formats go to the player as they are.",
+          "enum": [
+            "chunked",
+            "whole",
+            "hls",
+            "none",
+            "segments"
+          ]
+        }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "none — no sign-in; webview — sign in on the service's own page.",
+          "enum": [
+            "none",
+            "webview"
+          ]
+        },
+        "login": {
+          "description": "The sign-in page.",
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "logout": {
+          "description": "The sign-out page, when the sign-in lives beyond the service too.",
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "optional": {
+          "description": "Works without signing in; signing in only adds its own.",
+          "type": "boolean"
+        },
+        "browser": {
+          "description": "The sign-in page as the phone's browser shows it, not as an embedded one.",
+          "type": "boolean"
+        }
+      }
+    },
+    "text": {
+      "description": "A string, or a map by language: { \"ru\": …, \"en\": … }.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "setting": {
+      "type": "object",
+      "required": [
+        "key",
+        "type",
+        "title"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "choice",
+            "toggle",
+            "text",
+            "secret"
+          ]
+        },
+        "title": {
+          "$ref": "#/definitions/text"
+        },
+        "note": {
+          "$ref": "#/definitions/text"
+        },
+        "default": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "label"
+            ],
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "label": {
+                "$ref": "#/definitions/text"
+              }
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "const": "secret"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "default"
+          ]
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "capabilities": {
+          "type": "object"
+        },
+        "metadata": {
+          "enum": [
+            "clean",
+            "raw"
+          ]
+        },
+        "playback": {
+          "$ref": "#/definitions/playback"
+        },
+        "runtime": {
+          "$ref": "#/definitions/runtime"
+        },
+        "auth": {
+          "$ref": "#/definitions/auth"
+        },
+        "settings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/setting"
+          }
+        }
+      }
+    }
+  }
+}

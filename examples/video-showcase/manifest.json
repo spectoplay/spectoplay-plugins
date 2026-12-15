@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "id": "35a17630-8db9-4473-9d8f-15108918c014",
+  "handle": "video_showcase",
+  "name": "Showcase",
+  "description": "Every kind of section a video plugin can show: rows, lists and grids, wide cards and posters, links, filters, an endless feed, a video page with what to watch next. On the Blender Foundation’s open movies: Tears of Steel, Elephants Dream, Sintel.",
+  "author": "Specto Play",
+  "color": "#7A5AF8",
+  "catalog": "video_showcase",
+  "version": "0.5.1",
+  "protocol": 1,
+  "kind": "video",
+  "permissions": {
+    "domains": [
+      "download.blender.org",
+      "studio.blender.org"
+    ]
+  },
+  "runtime": {
+    "type": "webview",
+    "files": [
+      "api.js"
+    ],
+    "origin": "https://example.com"
+  },
+  "capabilities": {
+    "search": {},
+    "home": true,
+    "tabs": true,
+    "details": true,
+    "playlist": true
+  },
+  "playback": {
+    "proxy": "none"
+  },
+  "auth": {
+    "type": "none"
+  }
+}

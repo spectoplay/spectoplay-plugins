@@ -1,0 +1,45 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "id": "5c94b12d-fc55-4a1a-a360-665e8d18e6fe",
+  "handle": "music_showcase",
+  "name": "Music Showcase",
+  "description": "Everything a music plugin can show: rows and lists of tracks, playlists, artists, genres and moods, radio, suggestions, search that goes on, and errors on purpose. On free music: the soundtracks of Elephants Dream (Jan Morgenstern) and Tears of Steel (Joram Letwory), and SoundHelix songs by T. Schürger.",
+  "author": "Specto Play",
+  "color": "#E8590C",
+  "catalog": "music_showcase",
+  "version": "0.3.0",
+  "protocol": 1,
+  "kind": "music",
+  "permissions": {
+    "domains": [
+      "download.blender.org",
+      "studio.blender.org",
+      "www.soundhelix.com",
+      "picsum.photos"
+    ]
+  },
+  "runtime": {
+    "type": "webview",
+    "files": [
+      "api.js"
+    ],
+    "origin": "https://example.com"
+  },
+  "capabilities": {
+    "search": {
+      "playlists": true
+    },
+    "suggest": true,
+    "home": true,
+    "playlist": true,
+    "radio": true,
+    "match": true
+  },
+  "metadata": "clean",
+  "playback": {
+    "proxy": "whole"
+  },
+  "auth": {
+    "type": "none"
+  }
+}
