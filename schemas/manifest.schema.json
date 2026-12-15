@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Service manifest",
+  "title": "Plugin manifest",
   "description": "A plugin's manifest.json — docs/manifest.md. Link it with a \"$schema\" line at the top of the manifest, and the editor suggests the fields and underlines mistakes.",
   "type": "object",
   "required": [

@@ -95,9 +95,20 @@ That is a working plugin: search in the app finds tracks, and a tap plays them. 
 
 ## Getting a plugin onto a phone
 
-The author distributes a signed package (`.mpspkg`). A listener sends it, with their phone's key, to the Telegram bot [@spectoplay_bot](https://t.me/spectoplay_bot), which prepares an installation file (`.mpsi`) that works on that phone only. See [How it works → Packaging and installation](docs/how-it-works.md#packaging-and-installation).
+Install the author's tool, [spectoplay](https://github.com/spectoplay/spectoplay-cli) (it needs [Node.js](https://nodejs.org) 22 or newer):
 
-**The packaging tool is not public yet.** It will be published here. Until then you can write and read plugins against this contract; questions are welcome at [support@spectoplay.com](mailto:support@spectoplay.com).
+```
+npm install -g https://github.com/spectoplay/spectoplay-cli/archive/refs/tags/v0.1.0.tar.gz
+```
+
+```
+spectoplay new my-plugin      # a starter that works at once
+spectoplay studio my-plugin   # the plugin in Chrome, drawn as on the phone
+spectoplay dev my-plugin      # the capsule: the plugin from your computer on your phone
+spectoplay pack my-plugin     # the package to give out, and its plugin key
+```
+
+The author gives out the package (`.mpspkg`) and its plugin key (`MPK1.…`). A listener sends the package, with their phone's key, to the Telegram bot [@spectoplay_bot](https://t.me/spectoplay_bot), which prepares an installation file (`.mpsi`) that works on that phone only. See [How it works → Packaging and installation](docs/how-it-works.md#packaging-and-installation). Questions are welcome at [support@spectoplay.com](mailto:support@spectoplay.com).
 
 ## Terms
 

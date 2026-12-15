@@ -199,13 +199,11 @@ When the two halves cannot live on one page — the service gives music and vide
 
 ## Packaging and installation
 
-> The packaging tool is not public yet. This describes how a plugin reaches a phone once it is.
-
-1. **The author packs the plugin.** The folder (manifest and files) becomes one file, `name.mpspkg`, signed with the author's key and encrypted for Specto Play's server: only the server can open it, and nobody can change it without breaking the signature. The author keeps the key; every new version must be signed with the same key. **A lost key means a new plugin:** there is no way to move a plugin to another key.
-2. **The author shares the package** wherever they like: a website, a channel, by hand. Specto Play has no store.
-3. **The listener copies their phone's key** in the app: Settings › Services › Install a New Service › Get the Key.
-4. **The listener sends the key and the package to [@spectoplay_bot](https://t.me/spectoplay_bot)** and pays 75 Telegram Stars. The server checks the package (the author's signature, the manifest, the phone's key) before asking for payment, then prepares an installation file, `name.mpsi`, for that one phone. Nothing is stored: the package and the file are deleted once sent.
-5. **The listener opens the `.mpsi`** in the app: Settings › Services › Install from a File.
+1. **The author packs the plugin** with `spectoplay pack` ([spectoplay-cli](https://github.com/spectoplay/spectoplay-cli)). The folder (manifest and files) becomes one file, `name.mpspkg`. The code is encrypted with the **plugin key** and the package is signed with the **author key**. The manifest stays readable, so the server can check it, but nobody without the plugin key can read the code, Specto Play's server included. The tool prints the plugin key (`MPK1.…`); it is the same for every version of the plugin. The author key is made on the first `pack` and kept in `~/.mpsp/author.json`. Every new version must be signed with the same author key. **A lost author key means a new plugin:** there is no way to move a plugin to another key.
+2. **The author shares the package and the plugin key** wherever they like: a website, a channel, by hand. Specto Play has no store.
+3. **The listener copies their phone's key** in the app: Plugins › Install a New Plugin › Device Key.
+4. **The listener sends the key and the package to [@spectoplay_bot](https://t.me/spectoplay_bot)** and pays 75 Telegram Stars. Before asking for payment, the server checks the author's signature, the manifest and the phone's key. Then it prepares an installation file, `name.mpsi`, for that one phone. Nothing is stored: the package and the file are deleted once sent.
+5. **The listener opens the `.mpsi`** in the app: Plugins › Install from a File. The app asks for the plugin key once.
 
 The installation file works only on the phone it was made for, only with that author's key, and only with the exact code that was packed. On the phone the code stays encrypted on disk.
 
