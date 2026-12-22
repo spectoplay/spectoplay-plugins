@@ -98,7 +98,7 @@ That is a working plugin: search in the app finds tracks, and a tap plays them. 
 Install the author's tool, [spectoplay](https://github.com/spectoplay/spectoplay-cli) (it needs [Node.js](https://nodejs.org) 22 or newer):
 
 ```
-npm install -g https://github.com/spectoplay/spectoplay-cli/archive/refs/tags/v0.3.0.tar.gz
+npm install -g https://github.com/spectoplay/spectoplay-cli/archive/refs/tags/v0.3.1.tar.gz
 ```
 
 ```

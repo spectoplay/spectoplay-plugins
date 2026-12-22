@@ -53,7 +53,7 @@ The plugin does not draw anything. It describes what to show, and the app draws 
 | `type` | Contents | A tap | `layout` / `shape` |
 |---|---|---|---|
 | `videos` | `Video` | Plays | yes |
-| `playlists` | `{ id, title, subtitle?, artwork?, page? }` (`subtitle`: the number of videos or episodes; words that are not a number are shown as they are) | `playlist(id)`; with `page`, the screen [`page(page)`](#page) | yes |
+| `playlists` | `{ id, title, subtitle?, artwork?, page?, channel? }` (`subtitle`: the number of videos or episodes; words that are not a number are shown as they are) | `playlist(id)`; with `page`, the screen [`page(page)`](#page); with `channel`, the channel [`channel(channel)`](#channel) | yes |
 | `channels` | `{ id, title, artwork?, subtitle? }` (`subtitle`: subscribers) | `channel(id)` | no: always lines |
 | `links` | `{ title, kind, playlist }` or `{ title, kind, page }`, `kind`: `later`, `liked`, `history`, `videos`, `archive` or `link` (the icon) | `playlist(playlist)`; with `page`, the screen [`page(page)`](#page) — a list that is not of videos | no: always lines |
 | `filters` | `{ id, title, selected? }` | See [Filters](#filters) | no: always a row |
@@ -268,6 +268,7 @@ A channel as a page. The first handful comes with the header:
 - Without `tabs`, the channel is one page: what is live now, a row of playlists with `more: { page }`, the videos as a list. `cursor` continues the videos.
 - With `tabs`, the app draws them under the header and asks each tab by itself: `{ tab }` for its sections, `{ tab, cursor }` for more, `{ tab, filter }` for its filters. First it asks `{ tab: "home" }`, and the header comes with it. A channel without a home page answers with its first tab.
 - `search` in the header: the hint of the channel's search. The app's first tab is then a magnifier with only the field; what it finds is `channel(id, { query })`.
+- A playlist card with `channel` opens the channel rather than a list of videos, and stays a poster on the way: a series with its poster, description and episodes, a show. Give its videos the same `channelId`, and the series' name under a playing episode opens it too.
 
 ## about
 
