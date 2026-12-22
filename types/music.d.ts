@@ -86,6 +86,8 @@ interface Collection {
   artwork?: string | null;
   /** `#RRGGBB`: a card without a picture is this colour. */
   color?: string | null;
+  /** The card opens a whole row of collections, `sectionPage(page)`, rather than `playlist(id)`: an archive of chats, say. */
+  page?: string | null;
 }
 
 /** What a tap does: opens `playlist(id)` or starts `radio(seed)`. */
@@ -112,13 +114,26 @@ interface TracksSection {
 /** A row of playlists, or of artists' round faces; «All» calls `sectionPage(more.page)`. */
 interface CollectionsSection {
   type: 'playlists' | 'artists';
-  title: string;
+  /** Optional with `mine` and `name`: a row alone under a tab of that name. */
+  title?: string;
   items: Collection[];
   more?: { page: string };
-  /** Every playlist of the account, unpicked: the listener chooses which go on the home screen. */
-  mine?: boolean;
-  /** `list`: lines down the screen, the picture beside the words, instead of a row of cards. */
-  layout?: 'list';
+  /**
+   * Every playlist of the account, unpicked: the listener ticks which the
+   * home shows, in the plugin's settings («<title> on Home»). `true`: an
+   * untouched one shows when its name looks like music's; `'all'`: every one.
+   */
+  mine?: boolean | 'all';
+  /**
+   * With `mine`: an extension (in manifest.extensions) the listener searches
+   * to add more to the row, `(query) => ({ items: Collection[] })`, cards with
+   * the same ids as the row's. The app keeps what was added, first in the row.
+   */
+  pick?: string;
+  /** With `mine` and no `title`: what the settings call the row. */
+  name?: string;
+  /** `list`: lines down the screen, the picture beside the words; `grid`: a grid down the screen, as the library's own playlists. */
+  layout?: 'list' | 'grid';
 }
 
 /** Picks: small or large tiles. */
@@ -152,6 +167,12 @@ interface Home {
   tabs?: { id: string; title: string }[];
   /** Where the first tab goes on from. */
   cursor?: string | null;
+  /**
+   * `'search'`: one more page before the tabs, a magnifier its tab. The app
+   * calls `tab('mine')`, which starts with a `search` section, and with the
+   * words `tab('mine', { query })`. The first tab is still the one opened.
+   */
+  mine?: 'search';
   /** The service's own endless mix, in place of the app's «Random mix» card. */
   mix?: MixCard | null;
 }
@@ -289,7 +310,7 @@ interface MusicSource {
   suggest?(query: string): Promise<{ suggestions: { text: string; note?: string | null }[] }>;
   /** capabilities.home: the service's home screen, as data; the app draws it. */
   home?(): Promise<Home>;
-  /** capabilities.tabs: one of home's tabs, a handful at a time; with a filter or a query, as those show it. */
+  /** One of home's tabs (and `'mine'`, for home's `mine: 'search'`), a handful at a time; with a filter or a query, as those show it. Asked of any home that gives tabs. */
   tab?(id: string, options: TabOptions): Promise<TabPage>;
   /** capabilities.artist: a musician's page, by the id of their card in an `artists` row. */
   artist?(id: string, options: CursorOptions): Promise<ArtistPage>;
@@ -303,16 +324,32 @@ interface MusicSource {
   mixTune?(seed: string): Promise<{ title?: string | null; groups: TuneGroup[] }>;
   /** capabilities.match: up to five candidates, the best first. */
   match?(record: MatchRecord): Promise<{ tracks: Track[] }>;
-  /** «All» on a row of playlists or artists. Needed by any plugin whose sections have `more: { page }`. */
+  /** «All» on a row of playlists or artists, and a card with `page`. Needed by any plugin that gives either. */
   sectionPage?(cursor: string): Promise<Page<Collection>>;
   /** capabilities.onAir: what a station broadcasts now. */
   onAir?(trackId: string, channelId: string | null): Promise<{ track: Track | null }>;
-  /** Plugins with a sign-in: whether the listener is signed in, and as whom. */
-  session?(): Promise<{ signedIn: boolean; name?: string | null }>;
+  /**
+   * capabilities.download: your leave to keep a track on the phone, and
+   * where from — a `Stream`, downloaded the way it plays (`playback.proxy`).
+   * Throw `unavailable` for one that may not be kept. Without it the app
+   * downloads nothing of this plugin.
+   */
+  download?(trackId: string): Promise<Stream>;
+  /**
+   * Plugins with a sign-in: whether the listener is signed in, and as whom.
+   * A plugin that keeps several accounts also gives them all, the active one
+   * marked, and whether one more can be added (extensions useAccount and addAccount).
+   */
+  session?(): Promise<{ signedIn: boolean; name?: string | null; accounts?: { id: string; name: string; active?: boolean }[]; canAdd?: boolean }>;
   /** Plugins with a sign-in: sign out, and say where the listener is after it. */
   signOut?(): Promise<{ signedIn: boolean }>;
   /** The answer to a `captcha` error: the token from the check page, or an empty string. */
   captcha?(token: string): Promise<Ok>;
+  /**
+   * The plugin's own calls, named in manifest.extensions: a `list` setting's
+   * `source`, a row's `pick`, `thumb` and `bytes` for `bot://` addresses.
+   */
+  [extension: string]: ((...args: any[]) => Promise<unknown>) | undefined;
 }
 
 /** Where a music plugin puts itself: `globalThis.source = { … }`. */

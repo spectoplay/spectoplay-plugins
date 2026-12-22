@@ -52,14 +52,12 @@ interface VideoPlaylist {
   title: string;
   subtitle?: string | null;
   artwork?: string | null;
+  /** The card opens the screen `page(page)` rather than `playlist(id)`: an archive of chats, say. */
+  page?: string | null;
 }
 
-/** A line with an icon that opens a playlist. */
-interface Link {
-  title: string;
-  kind?: 'later' | 'liked' | 'history' | 'link';
-  playlist: string;
-}
+/** A line with an icon: opens `playlist(playlist)`, or with `page` the screen `page(page)` (a list that is not of videos). */
+type Link = { title: string; kind?: 'later' | 'liked' | 'history' | 'videos' | 'archive' | 'link' } & ({ playlist: string } | { page: string });
 
 /** A channel as a line: picture, name, subscribers; a tap opens `channel(id)`. */
 interface ChannelLine {
@@ -82,12 +80,23 @@ type More = { playlist: string } | { search: string } | { page: string };
 /** One way to lay out the cards: a row sideways, a list down, a grid, or large full-width cards. */
 type Layout = 'row' | 'list' | 'grid' | 'feature';
 
-/** The card's shape: 16:9, a 2:3 poster, or an upright 2:3 card for Shorts. */
-type Shape = 'wide' | 'poster' | 'vertical';
+/** The card's shape: 16:9, a 2:3 poster, an upright 2:3 card for Shorts, or a round picture beside the words (playlists in a list only: a chat, a person). */
+type Shape = 'wide' | 'poster' | 'vertical' | 'round';
+
+/** A row of the account's own playlists, which the listener picks for the home in the plugin's settings («<title> on Home»). */
+interface Mine {
+  /** `"all"`: every one shows until unticked; `true`: only those whose names look like music. */
+  mine?: true | 'all';
+  /** An extension (in manifest.extensions) searched to add more: `(query) => ({ items: VideoPlaylist[] })`, the same ids as the row's. */
+  pick?: string;
+  /** For a row with no title: what the settings call it. */
+  name?: string;
+}
 
 type Section =
-  | { type: 'videos'; title?: string; items: Video[]; layout?: Layout; shape?: Shape; more?: More }
-  | { type: 'playlists'; title?: string; items: VideoPlaylist[]; layout?: Layout; shape?: Shape; more?: More }
+  /** `joined`: the row is part of the list around it (an album among a chat's videos). */
+  | { type: 'videos'; title?: string; items: Video[]; layout?: Layout; shape?: Shape; more?: More; joined?: boolean }
+  | ({ type: 'playlists'; title?: string; items: VideoPlaylist[]; layout?: Layout; shape?: Shape; more?: More } & Mine)
   | { type: 'links'; title?: string; items: Link[] }
   | { type: 'channels'; title?: string; items: ChannelLine[]; more?: More }
   | { type: 'filters'; title?: string; items: FilterItem[] }
@@ -104,17 +113,23 @@ interface SectionsPage {
 interface VideoHome extends SectionsPage {
   /** The tabs; `sections` is the first of them (capabilities.tabs). */
   tabs?: { id: string; title: string }[];
+  /**
+   * `'search'`: «Mine» (capabilities.mine) becomes a magnifier; its page,
+   * `mine()`, starts with a `search` section, and what is sent there goes
+   * to `search(query)`.
+   */
+  mine?: 'search';
 }
 
 interface PageOptions {
   cursor?: string | null;
   /** One of a `filters` section's ids. */
   filter?: string | null;
-  /** What was sent from a `search` section. */
-  query?: string | null;
 }
 
 interface ChannelOptions extends PageOptions {
+  /** What was sent from the channel's search field or a `search` section on it. */
+  query?: string | null;
   /** One of the header's `tabs`; the app asks `home` first. */
   tab?: string | null;
 }
@@ -162,6 +177,25 @@ interface SearchFilterGroup {
   only?: Record<string, string[]>;
   /** The first option means «nothing chosen»: «Any», «All». */
   options: { id: string; title: string }[];
+}
+
+interface PlaylistOptions {
+  cursor: string | null;
+  /** One of the first answer's `tabs`. */
+  tab?: string | null;
+  /** What was sent from the field the first answer's `search` asked for, with the open `tab`. */
+  query?: string | null;
+}
+
+interface PlaylistPage {
+  title?: string | null;
+  items: Video[];
+  /** Goes on by itself: the player's queue asks with the cursor alone, so keep the tab and the words in it. */
+  cursor: string | null;
+  /** On the first answer: parts of the playlist, as chips under its header; `items` is the first. */
+  tabs?: { id: string; title: string }[];
+  /** On the first answer: the hint of a search field over the playlist. */
+  search?: string | null;
 }
 
 interface Details {
@@ -218,6 +252,8 @@ interface VideoStream {
   /** Unix seconds when the links must be asked for again; `null` means never. */
   expires: number | null;
   storyboard?: Storyboard | null;
+  /** The heights `download` may save, shown beside the choice of quality: `[360, 720]`. */
+  savable?: number[];
 }
 
 interface About {
@@ -255,14 +291,21 @@ interface VideoSource {
 
   /** capabilities.home. */
   home?(): Promise<VideoHome>;
-  /** capabilities.tabs: one of home's tabs, or a filter tapped on it. */
+  /** capabilities.tabs: one of home's tabs, or a filter tapped on it. A search field on a tab sends its words to `search`. */
   tab?(id: string, options: PageOptions): Promise<SectionsPage>;
-  /** The «All» screen of a section with `more: { page }`. */
+  /** The «All» screen of a section with `more: { page }`, a card or a link with `page`. Needs no capability. */
   page?(id: string, options: PageOptions): Promise<SectionsPage>;
   /** capabilities.mine: the account's own page. Not signed in: throw `auth_required`. */
   mine?(): Promise<SectionsPage>;
   /** capabilities.playlist. */
-  playlist?(id: string, options: { cursor: string | null }): Promise<{ title?: string | null; items: Video[]; cursor: string | null }>;
+  playlist?(id: string, options: PlaylistOptions): Promise<PlaylistPage>;
+  /**
+   * capabilities.download: your leave to keep a video on the phone, and
+   * where from — the shape of `stream`. The app saves a `muxed` format
+   * (the highest, or the height chosen), or else an `hls` one joined into a
+   * file (Android). Throw `unavailable` for one that may not be kept.
+   */
+  download?(id: string): Promise<VideoStream>;
   /** capabilities.details: a video's page. */
   details?(id: string): Promise<Details>;
   /** capabilities.channel. */
@@ -286,6 +329,8 @@ interface VideoSource {
   session?(): Promise<{ signedIn: boolean; name?: string | null }>;
   signOut?(): Promise<{ signedIn: boolean }>;
   captcha?(token: string): Promise<Ok>;
+  /** The plugin's own calls, named in manifest.extensions: a `list` setting's `source`, a row's `pick`, `thumb` for `bot://` pictures. */
+  [extension: string]: ((...args: any[]) => Promise<unknown>) | undefined;
 }
 
 /** Where a video plugin puts itself: `globalThis.source = { … }`. */

@@ -81,8 +81,9 @@
 | `match` | `match(record)` |
 | `played` | `played(trackId, info)` |
 | `onAir` | `onAir(trackId, channelId)` |
+| `download` | `download(trackId)`: your leave to keep tracks on the phone. Without it there is no «Download» |
 
-`sectionPage`, `mixTune`, `session`, `signOut` and `captcha` need no capability: they are called when your answers or your `auth` make them needed.
+`sectionPage`, `mixTune`, `session`, `signOut` and `captcha` need no capability: they are called when your answers or your `auth` make them needed. Nor, in truth, does `tab`: a home that gives tabs is asked it all the same.
 
 **Video:**
 
@@ -101,8 +102,17 @@
 | `like` | `liked(id)`, `like(id, on)` |
 | `save` | `lists(id)`, `keep(id, listId, on)` |
 | `subscribe` | `subscribed(channelId)`, `subscribe(channelId, on)` |
+| `download` | `download(id)`: your leave to keep videos on the phone. Without it there is no «Download» |
 
-`page` needs no capability: it is called for sections with `more: { page }`.
+`page` needs no capability: it is called for sections with `more: { page }`, and cards and links with `page`.
+
+## Extensions
+
+```json
+"extensions": ["foldersToPick", "thumb"]
+```
+
+The plugin's own calls beyond the contract, which the app calls when something names them: a `list` setting's `source`, a row's `pick`, `thumb` and `bytes` for `bot://` addresses, `useAccount` and `addAccount` for several accounts. One missing from this list is never called. See [Extensions](how-it-works.md#extensions).
 
 ## Music: titles and sound
 
@@ -124,7 +134,7 @@
 
 ## Settings
 
-`settings`: what the plugin asks the listener. See [Settings](how-it-works.md#settings).
+`settings`: what the plugin asks the listener — `choice`, `toggle`, `text`, `secret`, and `list`, a choice out of what the plugin gives. See [Settings](how-it-works.md#settings).
 
 ## Both halves: `sections`
 
@@ -133,6 +143,7 @@ A plugin for music and video at once has `sections` instead of `kind`, and insid
 | Field in a section | |
 |---|---|
 | `name`, `description` | What the half is called on its own |
+| `color` | The half's colour, `#RRGGBB`: give the halves different ones, so the app's bar tells music from video by the cover |
 | `capabilities` | The half's calls |
 | `metadata`, `playback` | As above |
 | `settings` | The half's own settings, beside the plugin's shared ones |

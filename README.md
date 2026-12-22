@@ -98,12 +98,12 @@ That is a working plugin: search in the app finds tracks, and a tap plays them. 
 Install the author's tool, [spectoplay](https://github.com/spectoplay/spectoplay-cli) (it needs [Node.js](https://nodejs.org) 22 or newer):
 
 ```
-npm install -g https://github.com/spectoplay/spectoplay-cli/archive/refs/tags/v0.1.0.tar.gz
+npm install -g https://github.com/spectoplay/spectoplay-cli/archive/refs/tags/v0.3.0.tar.gz
 ```
 
 ```
-spectoplay new my-plugin      # a starter that works at once
-spectoplay studio my-plugin   # the plugin in Chrome, drawn as on the phone
+spectoplay new my-plugin      # a starter that works at once (--video for a video plugin)
+spectoplay studio my-plugin   # the plugin in Chrome, drawn as on the phone: music and video
 spectoplay dev my-plugin      # the capsule: the plugin from your computer on your phone
 spectoplay pack my-plugin     # the package to give out, and its plugin key
 ```

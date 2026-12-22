@@ -344,6 +344,19 @@ globalThis.source = {
     const at = Number(String(id).split(':')[1]) || 0;
     const clip = CLIPS.find((c) => c.id === String(id).split(':')[0]);
     if (!clip) throw fail('not_found', 'no such video: ' + id);
-    return { video: video(at), formats: clip.formats.map((format) => ({ ...format, headers: {} })), expires: null };
+    return {
+      video: video(at),
+      formats: clip.formats.map((format) => ({ ...format, headers: {} })),
+      expires: null,
+      // Every height may be kept: shown beside each in the choice of quality.
+      savable: clip.formats.map((format) => format.height),
+    };
+  },
+
+  /// capabilities.download: the open movies may be kept — the same files
+  /// that play. A service whose content may not be kept leaves this out,
+  /// and the app shows no «Download».
+  async download(id) {
+    return this.stream(id);
   },
 };

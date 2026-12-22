@@ -8,6 +8,7 @@ Types for the editor: [types/video.d.ts](../types/video.d.ts). The strict shape 
 - Required: [open](#open) · [search](#search) · [stream](#stream)
 - Screens: [home](#home) · [tab](#tab) · [page](#page) · [mine](#mine) · [playlist](#playlist) · [details](#details) · [channel](#channel) · [about](#about)
 - Search: [searchFilters](#searchfilters) · [suggest](#suggest)
+- Keeping: [download](#download)
 - Account: [like](#like) · [save](#save) · [subscribe](#subscribe) · [session, signOut, captcha](#session-signout-captcha)
 
 ## Data
@@ -52,9 +53,9 @@ The plugin does not draw anything. It describes what to show, and the app draws 
 | `type` | Contents | A tap | `layout` / `shape` |
 |---|---|---|---|
 | `videos` | `Video` | Plays | yes |
-| `playlists` | `{ id, title, subtitle?, artwork? }` (`subtitle`: the number of videos or episodes) | `playlist(id)` | yes |
+| `playlists` | `{ id, title, subtitle?, artwork?, page? }` (`subtitle`: the number of videos or episodes; words that are not a number are shown as they are) | `playlist(id)`; with `page`, the screen [`page(page)`](#page) | yes |
 | `channels` | `{ id, title, artwork?, subtitle? }` (`subtitle`: subscribers) | `channel(id)` | no: always lines |
-| `links` | `{ title, kind, playlist }`, `kind`: `later`, `liked`, `history` or `link` (the icon) | `playlist(playlist)` | no: always lines |
+| `links` | `{ title, kind, playlist }` or `{ title, kind, page }`, `kind`: `later`, `liked`, `history`, `videos`, `archive` or `link` (the icon) | `playlist(playlist)`; with `page`, the screen [`page(page)`](#page) — a list that is not of videos | no: always lines |
 | `filters` | `{ id, title, selected? }` | See [Filters](#filters) | no: always a row |
 | `search` | `items: []`, `hint` | See [A search field](#a-search-field) | no: always a field |
 
@@ -63,11 +64,15 @@ The plugin does not draw anything. It describes what to show, and the app draws 
 | `row` (default) | One row sideways | `wide` (default) | A 16:9 picture, the words under it |
 | `list` | Down the screen, one by one | `poster` | An upright 2:3 poster: films, series |
 | `grid` | Columns: two on a phone, more on a wide screen | `vertical` | Upright 2:3 like a poster, for Shorts: the title and views on the picture |
-| `feature` | Large full-width cards, even where lists are lines: the main video of a channel | | |
+| `feature` | Large full-width cards, even where lists are lines: the main video of a channel | `round` | A round picture with the words beside it — a chat, a person. `playlists` in a `list` only; elsewhere it is `wide` |
 
 Any layout goes with any shape. A value the app does not know is read as the default (`row`, `wide`), and a section of an unknown `type` is skipped, so new values never break older versions of the app.
 
 `title` goes over the section: a `row` always needs one, a list or a grid may go without.
+
+`"joined": true` on a row of videos: the row is part of the list around it, not a shelf of its own — no line over it, its title on one line, and the list's own gap above and below. An album among a chat's videos, say.
+
+**The account's own: `mine`, `pick`, `name`.** `"mine": true` or `"all"` on `playlists`: the account's own playlists. The plugin's page in Settings gets «<title> on Home», where the listener ticks which the home shows, with a search; `"all"` shows every one until unticked, `true` only those whose titles look like music. `"pick": "<extension>"` lets the listener search for more to add — the extension answers `{ items: [ /* playlist */ ] }` with the same ids — and `"name"` names a row with no `title` in the settings. As for music: see [music-api.md](music-api.md#sections).
 
 **«All».** `more` on a section:
 
@@ -83,7 +88,12 @@ The answer may start with the same row with a new `selected`; if it does not, th
 
 ### A search field
 
-A `search` section is a field in its place on a page (a channel's search before its playlists). Sending calls the same call with `{ query }`: `channel(id, { query })`, `tab(id, { query })`. The answer replaces everything under the field to the end of the page, and its `cursor` becomes the page's cursor. Clearing the field brings the page back as it was.
+A `search` section is a field in its place on a page. What is sent from it:
+
+- on a tab, on the home or on «Mine»: [`search(query)`](#search) — the videos found first, then its sections;
+- on a channel (its search before its playlists, say): `channel(id, { query })`.
+
+The answer replaces everything under the field to the end of the page, and its `cursor` becomes the page's cursor. Clearing the field brings the page back as it was. An «All» screen has nowhere to send it.
 
 ### Tabs and filters are different levels
 
@@ -159,6 +169,10 @@ The app tries its own HLS first (if there are both picture and sound in pieces),
 "storyboard": { "width": 160, "height": 90, "columns": 10, "rows": 10, "count": 214, "interval": 2000, "sheets": ["https://…/sb0.jpg", "https://…/sb1.jpg", "https://…/sb2.jpg"] }
 ```
 
+**`savable`**: the heights [`download`](#download) may save, `[360, 720]`. The app shows it beside the choice of quality — «Can be downloaded» — and offers to save again in another height when that one is in the list. Without it no height is marked, and «Download» saves what `download` gives.
+
+**A file with no address.** Where the video has no link — it comes in pieces through the service's own protocol — give one `muxed` format with `url: "bot://bytes/<anything of yours>"` and its `size`. The app plays it as a file with seeking, asking your [`bytes`](how-it-works.md#extensions) extension for each range.
+
 **`tv: true`**: the video is for an AirPlay television, which fetches it by itself and cannot reach the app's proxy on the phone. Return formats the television can play directly: `hls` or `muxed`.
 
 `expires`: Unix seconds when the links must be asked for again; `null` for links that do not expire.
@@ -170,6 +184,10 @@ The app tries its own HLS first (if there are both picture and sound in pieces),
 The plugin's home screen. With `capabilities.tabs`, `tabs: [{ id, title }]` and `cursor`: `sections` is then the first tab, the others come from [`tab`](#tab).
 
 Tabs may depend on sign-in: the app asks `home()` again when the listener signs in or out.
+
+The app asks `tab` of any home that gives tabs; `capabilities.tabs` only says so in advance.
+
+**«Mine» as a search.** `"mine": "search"` in the answer, with `capabilities.mine`: «Mine» becomes a magnifier. Its page — your [`mine()`](#mine) — starts with a `search` section, and what is sent there goes to `search(query)`. Put under the field what belongs to the account (an archive, saved things).
 
 ## tab
 
@@ -183,7 +201,7 @@ A tab with a cursor is endless («For you»): the app asks for more at the end o
 
 `page(id, { cursor?, filter? }) → { title?, sections, cursor }`
 
-The «All» screen of a section with `more: { page: id }`: the whole list a row shows the start of. `title` is the screen's title. Handfuls are added as on a tab.
+The «All» screen of a section with `more: { page: id }`: the whole list a row shows the start of. A playlist card or a link with `page` opens it too: a screen of chats, say. `title` is the screen's title. Handfuls are added as on a tab. It needs no capability, only the function.
 
 ## mine
 
@@ -193,9 +211,11 @@ The «All» screen of a section with `more: { page: id }`: the whole list a row 
 
 ## playlist
 
-`playlist(id, { cursor }) → { title?, items: Video[], cursor }`
+`playlist(id, { cursor, tab?, query? }) → { title?, items: Video[], cursor, tabs?, search? }`
 
 When the playlist has videos but none of them plays here (region), throw `unavailable`: the app writes «Not available in your region» instead of showing an empty list. Better still, leave such playlists out of your sections.
+
+**Parts and a search.** The first answer — without `tab` and `query` — may bring `tabs: [{ id, title }]` and `search` (the hint of a field). The app then puts a search field under the header and, with more than one part, a row of chips; `items` of the first answer are the first part. A part tapped is asked with `{ tab }`, words sent with `{ query }` and the open part; the answer replaces the list, and clearing the field asks `{ tab }` again. **The cursor goes on by itself**: the player's queue asks for the next handful with `{ cursor }` alone, so keep the part and the words in it. A chat, say: «Videos · GIFs · Pinned» and a search through it.
 
 `SHORTS:<id>`: what to play after the Short `<id>`, an endless feed. `<id>` itself is not repeated in it. Its videos may come with only `id`, `artwork` and `short: true`: the player fills them in by itself as it opens them.
 
@@ -258,6 +278,12 @@ A channel as a page. The first handful comes with the header:
 ## suggest
 
 `suggest(query) → { suggestions: [{ text }] }`. What to add to what is being typed.
+
+## download
+
+`download(id) → { video, formats, expires }`
+
+`capabilities.download`: your leave to keep a video on the phone, and what to keep, in the shape of `stream`. The app saves a `muxed` format — the highest, or the height chosen — and without one an `hls` one joined into a single file (Android). What may not be kept, answer with `unavailable`. Without `capabilities.download` your videos have no «Download».
 
 ## like
 

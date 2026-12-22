@@ -7,7 +7,7 @@
   "author": "Specto Play",
   "color": "#7A5AF8",
   "catalog": "video_showcase",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "protocol": 1,
   "kind": "video",
   "permissions": {
@@ -28,7 +28,8 @@
     "home": true,
     "tabs": true,
     "details": true,
-    "playlist": true
+    "playlist": true,
+    "download": true
   },
   "playback": {
     "proxy": "none"

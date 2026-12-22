@@ -16,7 +16,7 @@
       "type": "string"
     },
     "id": {
-      "description": "The plugin's permanent id, a UUID you generate once (uuidgen). Tracks and videos remember by it which plugin brought them. Never change it.",
+      "description": "The plugin's permanent id: tracks remember by it which plugin brought them. Never changes. A new one — the uuidgen command.",
       "type": "string",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     },
@@ -26,12 +26,12 @@
       "pattern": "^[a-z0-9_]+$"
     },
     "name": {
-      "description": "What the service is called for the listener.",
+      "description": "What the plugin is called for the listener.",
       "type": "string",
       "minLength": 1
     },
     "description": {
-      "description": "A couple of sentences about the service — on its page in the app.",
+      "description": "A couple of sentences about the plugin — on its page in the app.",
       "type": "string"
     },
     "author": {
@@ -39,7 +39,7 @@
       "type": "string"
     },
     "color": {
-      "description": "The service's colour: #RRGGBB.",
+      "description": "The plugin's colour: #RRGGBB.",
       "type": "string",
       "pattern": "^#[0-9A-Fa-f]{6}$"
     },
@@ -48,7 +48,7 @@
       "type": "string"
     },
     "version": {
-      "description": "The service's version: 1.0.0.",
+      "description": "The plugin's version: 1.0.0.",
       "type": "string",
       "pattern": "^\\d+\\.\\d+\\.\\d+$"
     },
@@ -64,7 +64,7 @@
       ]
     },
     "downloads": {
-      "description": "Where to download the service's packages: https links, up to five.",
+      "description": "Where to download the plugin's packages: https links, up to five.",
       "type": "array",
       "items": {
         "type": "string",
@@ -99,11 +99,11 @@
       "$ref": "#/definitions/auth"
     },
     "permissions": {
-      "description": "What the service's page may do. On the phone this is a CSP rule: whatever is not here is blocked.",
+      "description": "What the plugin's page may do. On the phone this is a CSP rule: whatever is not here is blocked.",
       "type": "object",
       "properties": {
         "domains": {
-          "description": "Where the page goes besides its own runtime.origin: \"api.example.com\", \"*.example.com\". Pictures and sound only from here too.",
+          "description": "Where the page goes besides its own runtime.origin: \"api.example.com\", \"*.example.com\". Pictures and sound only from here too. A WebSocket's place with its scheme: \"wss://api.example.com\".",
           "type": "array",
           "items": {
             "type": "string"
@@ -128,7 +128,7 @@
       "additionalProperties": false
     },
     "settings": {
-      "description": "What the service asks the listener; the values come in open({ settings }).",
+      "description": "What the plugin asks the listener; the values come in open({ settings }).",
       "type": "array",
       "items": {
         "$ref": "#/definitions/setting"
@@ -148,17 +148,17 @@
       "additionalProperties": false
     },
     "service": {
-      "description": "The name of the card the halves of one service share: its music and its video, each a manifest of its own.",
+      "description": "The name of the card the halves of one plugin share: its music and its video, each a manifest of its own.",
       "type": "string"
     },
     "partOf": {
-      "description": "The id of the service's first half — whose card this one belongs to.",
+      "description": "The id of the plugin's first half — whose card this one belongs to.",
       "type": "string"
     }
   },
   "definitions": {
     "runtime": {
-      "description": "How to run the plugin.",
+      "description": "How to run the bot.",
       "type": "object",
       "required": [
         "type",
@@ -171,7 +171,7 @@
           "const": "webview"
         },
         "files": {
-          "description": "The service's files in the order they load.",
+          "description": "The plugin's files in the order they load.",
           "type": "array",
           "items": {
             "type": "string"
@@ -179,7 +179,7 @@
           "minItems": 1
         },
         "origin": {
-          "description": "The address the service's page lives at: requests there are its own, with the site's cookies.",
+          "description": "The address the plugin's page lives at: requests there are its own, with the site's cookies.",
           "type": "string",
           "pattern": "^https://"
         },
@@ -194,7 +194,7 @@
       "additionalProperties": false
     },
     "capabilities": {
-      "description": "What the plugin can do beyond the required calls. What is not here the app neither calls nor shows.",
+      "description": "What the plugin can do beyond open, search and stream. What is not here the app neither calls nor shows.",
       "type": "object",
       "properties": {
         "search": {
@@ -226,7 +226,7 @@
               "type": "boolean"
             },
             "queue": {
-              "description": "list — a song found plays with what was found as its queue, from that song on, going on with the next handful; without it, alone, with the app's own mix grown around it.",
+              "description": "list — a song found plays with what was found as its queue, from that song on, going on with the next handful (VK); without it, alone with a Джем grown around it (YouTube).",
               "enum": [
                 "list"
               ]
@@ -238,7 +238,7 @@
           "type": "boolean"
         },
         "home": {
-          "description": "source.home — the service's home screen.",
+          "description": "source.home — the plugin's home screen.",
           "type": "boolean"
         },
         "tabs": {
@@ -246,7 +246,7 @@
           "type": "boolean"
         },
         "played": {
-          "description": "source.played — told when a track of the service starts and ends, for its own history.",
+          "description": "source.played — told when a track of the plugin starts and ends, for its own history.",
           "type": "boolean"
         },
         "playlist": {
@@ -269,36 +269,40 @@
           "description": "source.onAir — what is on the air now.",
           "type": "boolean"
         },
+        "download": {
+          "description": "source.download — your leave to keep a track or a video on the phone, and where from. Without it the app downloads nothing of this plugin and shows no «Download».",
+          "type": "boolean"
+        },
         "details": {
-          "description": "Video: video.details — a video's page: description and what to watch next.",
+          "description": "Video: source.details — a video's page: its description and what to watch next.",
           "type": "boolean"
         },
         "channel": {
-          "description": "Video: channel — a channel as a page.",
+          "description": "Video: source.channel — a channel as a page.",
           "type": "boolean"
         },
         "mine": {
-          "description": "Video: mine — the account's own page («Mine»): history, liked, playlists.",
+          "description": "Video: source.mine — the account's own page («Mine»): history, liked, playlists.",
           "type": "boolean"
         },
         "searchFilters": {
-          "description": "Video: searchFilters — filters that narrow a search.",
+          "description": "Video: source.searchFilters — filters that narrow a search.",
           "type": "boolean"
         },
         "like": {
-          "description": "Video: liked / like — the account's like on a video.",
+          "description": "Video: source.liked and source.like — the account's like on a video.",
           "type": "boolean"
         },
         "save": {
-          "description": "Video: lists / keep — save a video to the account's playlists.",
+          "description": "Video: source.lists and source.keep — a video saved to the account's playlists.",
           "type": "boolean"
         },
         "subscribe": {
-          "description": "Video: subscribed / subscribe — subscribe to a channel.",
+          "description": "Video: source.subscribed and source.subscribe — a subscription to a channel.",
           "type": "boolean"
         },
         "about": {
-          "description": "Video: about — a channel's full description and facts.",
+          "description": "Video: source.about — a channel's whole description and its facts.",
           "type": "boolean"
         }
       }
@@ -307,7 +311,7 @@
       "type": "object",
       "properties": {
         "proxy": {
-          "description": "Music: chunked — through the app's proxy in ranged pieces; whole — through the proxy as one file; hls — an HLS playlist through the proxy; none — the link goes to the player as it is. Video: segments — the app builds its own HLS from separate video and audio formats; none — the formats go to the player as they are.",
+          "description": "chunked — through the proxy in pieces; whole — as one file; hls — HLS through the proxy; none — the link to the player as it is. Through the proxy a track is cached while it plays; it is saved only with capabilities.download.",
           "enum": [
             "chunked",
             "whole",
@@ -322,7 +326,7 @@
       "type": "object",
       "properties": {
         "type": {
-          "description": "none — no sign-in; webview — sign in on the service's own page.",
+          "description": "none — no sign-in; webview — sign in on the plugin's own page.",
           "enum": [
             "none",
             "webview"
@@ -334,7 +338,7 @@
           "pattern": "^https://"
         },
         "logout": {
-          "description": "The sign-out page, when the sign-in lives beyond the service too.",
+          "description": "The sign-out page, when the sign-in lives beyond the plugin too.",
           "type": "string",
           "pattern": "^https://"
         },
@@ -378,8 +382,17 @@
             "choice",
             "toggle",
             "text",
-            "secret"
+            "secret",
+            "list"
           ]
+        },
+        "many": {
+          "description": "list: several may be chosen; the value is a JSON array of their values.",
+          "type": "boolean"
+        },
+        "source": {
+          "description": "list: the bot's extension (in extensions) asked with the words searched; answers { items: [{ value, label, subtitle?, artwork? }] }.",
+          "type": "string"
         },
         "title": {
           "$ref": "#/definitions/text"
@@ -409,20 +422,38 @@
           }
         }
       },
-      "if": {
-        "properties": {
-          "type": {
-            "const": "secret"
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "secret"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "default"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "list"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "source"
+            ]
           }
         }
-      },
-      "then": {
-        "not": {
-          "required": [
-            "default"
-          ]
-        }
-      }
+      ]
     },
     "section": {
       "type": "object",
@@ -432,6 +463,11 @@
         },
         "description": {
           "type": "string"
+        },
+        "color": {
+          "description": "This half's colour, #RRGGBB: give the halves different ones, so that the app's bar tells music from video by the cover.",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
         },
         "capabilities": {
           "type": "object"

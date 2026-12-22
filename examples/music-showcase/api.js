@@ -440,4 +440,11 @@ globalThis.source = {
       expires: null,
     };
   },
+
+  /// capabilities.download: these tracks may be kept — the same file that
+  /// plays. A service whose music may not be kept leaves this out, and the
+  /// app shows no «Download».
+  async download(id) {
+    return this.stream(id);
+  },
 };

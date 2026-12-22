@@ -22,6 +22,12 @@
             "string",
             "null"
           ]
+        },
+        "mine": {
+          "enum": [
+            "search"
+          ],
+          "description": "«Mine» as a search: a magnifier in its place, the page from mine() starts with a search section, and what is sent there is searched with search(query). Needs capabilities.mine."
         }
       },
       "required": [
@@ -104,8 +110,30 @@
           "enum": [
             "wide",
             "poster",
-            "vertical"
+            "vertical",
+            "round"
           ]
+        },
+        "joined": {
+          "type": "boolean",
+          "description": "A row of videos that is part of the list around it (an album among a chat's videos): no line over its title, the title on one line, and the list's own gap above and below."
+        },
+        "mine": {
+          "enum": [
+            true,
+            "all"
+          ],
+          "description": "For playlists: the account's own. Which of them the home shows, the listener ticks in the plugin's settings («<title> on Home»); \"all\": every one shows until unticked, true: only those whose names look like music."
+        },
+        "pick": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Beside mine: the plugin's extension (in manifest.extensions) the listener searches to add more to the row; it answers { items: [playlist] } with the same ids as the row's."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Beside mine, for a row with no title: what the settings call it («<name> on Home»)."
         },
         "more": {
           "type": "object",
@@ -308,6 +336,11 @@
             "string",
             "null"
           ]
+        },
+        "page": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The card opens the screen page(id), not a list of videos: an archive of chats, say."
         }
       },
       "required": [
@@ -327,17 +360,35 @@
             "later",
             "liked",
             "history",
+            "videos",
+            "archive",
             "link"
           ]
         },
         "playlist": {
           "type": "string",
           "minLength": 1
+        },
+        "page": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opens the screen page(id) in place of a playlist: a list that is not of videos."
         }
       },
       "required": [
-        "title",
-        "playlist"
+        "title"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "playlist"
+          ]
+        },
+        {
+          "required": [
+            "page"
+          ]
+        }
       ]
     },
     "filter": {

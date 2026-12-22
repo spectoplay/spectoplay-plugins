@@ -5,6 +5,7 @@
 - [Network and permissions](#network-and-permissions)
 - [Sign-in](#sign-in)
 - [Settings](#settings)
+- [Extensions](#extensions)
 - [Errors](#errors)
 - [One plugin, music and video](#one-plugin-music-and-video)
 - [Packaging and installation](#packaging-and-installation)
@@ -69,11 +70,13 @@ The page may reach its own `runtime.origin` and the places listed in `permission
 }
 ```
 
-- A name without a scheme means `https://`.
+- A name without a scheme means `https://`. A scheme names one: `http://`, and `wss://` or `ws://` for a WebSocket.
 - `*` is allowed only as the first part: `*.example.com` is every name under `example.com`, but not `example.com` itself.
 - Requests to another site follow the browser's usual rules: the site has to allow them (CORS). Requests to the page's own origin do not.
 
-Addresses that your answers contain — covers, audio, video — are fetched by the app, not by the page. List the hosts you use for them in `domains` as well: whoever checks a plugin reads that list to see where it goes.
+Addresses that your answers contain — covers, audio, video — are fetched by the app, not by the page, and this rule does not cover them. You may list their hosts in `domains` as well, so that whoever checks a plugin sees in one place where it goes; nothing breaks without them.
+
+A picture can also come with no address at all: a `data:` URL, or `bot://<plugin id>/thumb/<anything of yours>`, which the app asks of your `thumb` [extension](#extensions) as the picture comes into view, once, and keeps. Sound and video without an address are `bot://bytes/…`: see [music-api.md](music-api.md#stream) and [video-api.md](video-api.md#stream).
 
 Permissions beyond the network are asked for with a reason, which is shown to whoever checks the plugin:
 
@@ -123,6 +126,10 @@ A plugin with sign-in answers two more calls:
 
 A plugin without `optional` throws `auth_required` from its calls until the listener signs in.
 
+### Several accounts
+
+A plugin that keeps several accounts at once answers `session()` with all of them as well: `accounts: [{ id, name, active }]`, `active` on the one in use, and `canAdd`, whether one more may be added. The plugin's page then shows a line for each account: a tick and «Sign out» by the active one, and a tap on another calls your `useAccount(id)` extension. Under them, «Add account» while `canAdd`: your `addAccount() → { previous }` extension moves the plugin to an empty account, and the app runs the usual sign-in; a sign-in given up calls `useAccount(previous)` again. `signOut` signs out of the active account, and the plugin moves on to the next one signed in, so `session` after it may still say `signedIn`. Both extensions go in the manifest's `extensions`.
+
 While the listener signs in, the app checks every page against the plugin's own site (`runtime.origin` and its subdomains), the `login` address and `domains`. A page anywhere else is marked over it as a place the plugin did not name.
 
 ## Settings
@@ -146,7 +153,37 @@ A plugin can ask the listener for a few things. The app draws them on the plugin
 | `text` | Free text: an address, a name |
 | `secret` | A password, token or key: typed hidden, kept in the phone's secure storage, never shown again and never put in a backup. A `secret` has no `default` |
 
-Texts are a string, or a map by language. A setting of an unknown type is skipped.
+Texts are a string, or a map by language. A setting of an unknown type is skipped. A `choice` with ten options or more opens as a screen with a search rather than a sheet, by itself.
+
+**`list`: a choice out of what the plugin itself gives**, on a screen with a search:
+
+```json
+{ "key": "folders", "type": "list", "many": true, "source": "foldersToPick", "title": { "en": "Folders", "ru": "Папки" } }
+```
+
+`source` is one of your [extensions](#extensions): the app calls it with the words searched — `foldersToPick("films")`, an empty string for none — and expects `{ items: [{ value, label, subtitle?, artwork? }] }` (`artwork` is drawn round). Without `many`, one is chosen and the value is its `value`; with `"many": true`, several, and the value is a JSON array of their values (`'["12","77"]'`), saved when the listener leaves the screen.
+
+A plugin of both halves may also have settings in each section ([One plugin, music and video](#one-plugin-music-and-video)); they come to `open` with the shared ones.
+
+## Extensions
+
+Calls of the plugin's own, beyond the contract, are named in the manifest:
+
+```json
+"extensions": ["foldersToPick", "chatsToPick", "thumb"]
+```
+
+The app calls an extension only when something names it and it knows why. It is called by its own name, without the `video.` prefix, on the plugin's page. What the app knows:
+
+| Extension | Named by | Called |
+|---|---|---|
+| any | a `list` setting's `source` | `(query) → { items: [{ value, label, subtitle?, artwork? }] }` |
+| any | a row's `pick` | `(query) → { items: [ /* card */ ] }` — see `mine` in [music-api.md](music-api.md#sections) |
+| `thumb` | a `bot://<plugin id>/thumb/…` picture | `(url) → { data }`: the picture's bytes in base64 |
+| `bytes` | a `bot://bytes/…` format | `(url, offset, length) → { data }`: that many bytes from that offset, in base64; up to half a megabyte is asked at a time |
+| `useAccount`, `addAccount` | [Several accounts](#several-accounts) | as there |
+
+An extension missing from the manifest's `extensions` is never called, whatever names it.
 
 ## Errors
 

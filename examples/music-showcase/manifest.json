@@ -7,7 +7,7 @@
   "author": "Specto Play",
   "color": "#E8590C",
   "catalog": "music_showcase",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "protocol": 1,
   "kind": "music",
   "permissions": {
@@ -33,7 +33,8 @@
     "home": true,
     "playlist": true,
     "radio": true,
-    "match": true
+    "match": true,
+    "download": true
   },
   "metadata": "clean",
   "playback": {
